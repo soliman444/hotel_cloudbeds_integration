@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hotel_tax_mapping_tree" model="ir.ui.view">
+        <field name="name">hotel.tax.mapping.tree</field>
+        <field name="model">hotel.tax.mapping</field>
+        <field name="arch" type="xml">
+            <tree string="Cloudbeds Tax Mapping">
+                <field name="hotel_id"/>
+                <field name="cloudbeds_tax_id"/>
+                <field name="cloudbeds_tax_name"/>
+                <field name="amount"/>
+                <field name="inclusive_or_exclusive"/>
+                <field name="tax_id"/>
+                <field name="mapping_status"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hotel_tax_mapping_form" model="ir.ui.view">
+        <field name="name">hotel.tax.mapping.form</field>
+        <field name="model">hotel.tax.mapping</field>
+        <field name="arch" type="xml">
+            <form string="Tax Mapping">
+                <sheet>
+                    <group>
+                        <group string="Cloudbeds">
+                            <field name="hotel_id" readonly="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="cloudbeds_tax_id" readonly="1"/>
+                            <field name="cloudbeds_tax_name" readonly="1"/>
+                            <field name="cloudbeds_code" readonly="1"/>
+                            <field name="amount" readonly="1"/>
+                            <field name="amount_type" readonly="1"/>
+                            <field name="inclusive_or_exclusive" readonly="1"/>
+                            <field name="cloudbeds_kind" readonly="1"/>
+                        </group>
+
+                        <group string="Odoo">
+                            <field name="tax_id"/>
+                            <field name="mapping_status" readonly="1"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+
+                    <button name="action_mark_mapped"
+                            type="object"
+                            string="Check Mapping"
+                            class="btn-primary"/>
+
+                    <notebook>
+                        <page string="Original Data">
+                            <field name="raw_data"
+                                   readonly="1"
+                                   nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hotel_tax_mapping" model="ir.actions.act_window">
+        <field name="name">Taxes Mapping</field>
+        <field name="res_model">hotel.tax.mapping</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_hotel_tax_mapping"
+              name="Taxes Mapping"
+              parent="menu_hotel_configuration"
+              action="action_hotel_tax_mapping"
+              sequence="70"
+              groups="group_hotel_manager"/>
+
+</odoo>

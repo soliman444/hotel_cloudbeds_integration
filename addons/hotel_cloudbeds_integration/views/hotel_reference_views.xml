@@ -11,6 +11,8 @@
                 <field name="cloudbeds_code"/>
                 <field name="cloudbeds_method"/>
                 <field name="active"/>
+                <field name="journal_id"/>
+                <field name="mapping_status"/>
             </tree>
         </field>
     </record>
@@ -23,10 +25,28 @@
                 <sheet>
                     <group>
                         <field name="hotel_id" readonly="1"/>
+                        <field name="company_id" invisible="1"/>
                         <field name="name" readonly="1"/>
                         <field name="cloudbeds_code" readonly="1"/>
                         <field name="cloudbeds_method" readonly="1"/>
                         <field name="active"/>
+                    </group>
+                    <group string="Odoo Accounting Mapping">
+
+                        <field name="company_id" invisible="1"/>
+
+                        <field name="journal_id"/>
+
+                        <field name="payment_account_id"/>
+
+                        <field name="mapping_status"
+                            readonly="1"/>
+
+                        <button name="action_mark_mapped"
+                                type="object"
+                                string="Check Mapping"
+                                class="btn-primary"/>
+
                     </group>
                     <group string="Card Types">
                         <field name="card_types_json" readonly="1" nolabel="1"/>
@@ -34,6 +54,7 @@
                     <group string="Original Data">
                         <field name="raw_data" readonly="1" nolabel="1"/>
                     </group>
+                    
                 </sheet>
             </form>
         </field>
@@ -74,6 +95,9 @@
                 <field name="payment_collect"/>
                 <field name="commission"/>
                 <field name="active"/>
+                <field name="partner_id"/>
+                <field name="mapping_status"/>
+                <field name="receivable_account_id"/>
             </tree>
         </field>
     </record>
@@ -86,6 +110,7 @@
                 <sheet>
                     <group>
                         <field name="hotel_id" readonly="1"/>
+                        <field name="company_id" invisible="1"/>
                         <field name="source_name" readonly="1"/>
                         <field name="cloudbeds_source_id" readonly="1"/>
                         <field name="property_id" readonly="1"/>
@@ -94,6 +119,25 @@
                         <field name="commission" readonly="1"/>
                         <field name="active"/>
                     </group>
+                    
+                    <group string="Odoo Accounting Mapping">
+
+                        <field name="company_id" invisible="1"/>
+
+                        <field name="partner_id"/>
+
+                        <field name="receivable_account_id"/>
+
+                        <field name="mapping_status"
+                            readonly="1"/>
+
+                        <button name="action_mark_mapped"
+                                type="object"
+                                string="Check Mapping"
+                                class="btn-primary"/>
+
+                    </group>
+
                     <notebook>
                         <page string="Taxes">
                             <field name="taxes_json" readonly="1" nolabel="1"/>

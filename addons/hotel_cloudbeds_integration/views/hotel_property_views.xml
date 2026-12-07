@@ -40,6 +40,83 @@
                         </footer></sheet></form>
                     </field>
                 </page>
+
+                <page string="Accounting Configuration">
+
+                    <group string="Revenue Accounts">
+
+                        <group>
+                            <field name="room_revenue_account_id"/>
+                            <field name="restaurant_revenue_account_id"/>
+                            <field name="cafe_revenue_account_id"/>
+                            <field name="laundry_revenue_account_id"/>
+                        </group>
+
+                        <group>
+                            <field name="other_services_revenue_account_id"/>
+                            <field name="room_upgrade_revenue_account_id"/>
+                            <field name="extra_bed_revenue_account_id"/>
+                            <field name="damage_revenue_account_id"/>
+                        </group>
+
+                    </group>
+
+                    <separator string="Receivable Accounts"/>
+
+                    <group>
+                        <group>
+                            <field name="guest_receivable_account_id"/>
+                            <field name="platform_receivable_account_id"/>
+                        </group>
+
+                        <group>
+                            <field name="other_receivable_account_id"/>
+                        </group>
+                    </group>
+
+                    <separator string="Payment Journals"/>
+
+                    <group>
+                        <group>
+                            <field name="cash_journal_id"/>
+                            <field name="credit_card_journal_id"/>
+                            <field name="bank_journal_ids"
+                                widget="many2many_tags"/>
+                        </group>
+
+                        <group>
+                            <field name="platform_settlement_journal_id"/>
+                            <field name="adjustment_journal_id"/>
+                        </group>
+                    </group>
+
+                    <separator string="Taxes"/>
+
+                    <group>
+                        <field name="default_sales_tax_id"/>
+                    </group>
+
+                    <separator string="Guest Advances"/>
+
+                    <group>
+                        <field name="guest_advance_policy"/>
+                    </group>
+
+                    <separator string="Revenue Recognition"/>
+
+                    <group>
+                        <field name="revenue_recognition_trigger"/>
+                        <field name="revenue_recognition_method"/>
+                    </group>
+
+                    <separator string="Analytical Accounting"/>
+
+                    <group>
+                        <field name="analytic_account_id"/>
+                    </group>
+
+                </page>
+
                 <page string="Notes"><field name="notes"/></page>
             </notebook>
         </sheet></form></field>

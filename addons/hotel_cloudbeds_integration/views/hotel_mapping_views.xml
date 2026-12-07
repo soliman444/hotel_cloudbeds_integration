@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Category Mapping -->
+
+    <record id="view_hotel_category_mapping_tree" model="ir.ui.view">
+        <field name="name">hotel.category.mapping.tree</field>
+        <field name="model">hotel.item.category.mapping</field>
+        <field name="arch" type="xml">
+            <tree string="Cloudbeds Category Mapping">
+                <field name="hotel_id"/>
+                <field name="cloudbeds_category_id"/>
+                <field name="cloudbeds_category_name"/>
+                <field name="odoo_category_id"/>
+                <field name="mapping_status"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hotel_category_mapping_form" model="ir.ui.view">
+        <field name="name">hotel.category.mapping.form</field>
+        <field name="model">hotel.item.category.mapping</field>
+        <field name="arch" type="xml">
+            <form string="Category Mapping">
+                <sheet>
+                    <group>
+                        <group string="Cloudbeds">
+                            <field name="hotel_id" readonly="1"/>
+                            <field name="cloudbeds_category_id" readonly="1"/>
+                            <field name="cloudbeds_category_name" readonly="1"/>
+                            <field name="category_code" readonly="1"/>
+                            <field name="category_color" readonly="1"/>
+                        </group>
+                        <group string="Odoo">
+                            <field name="odoo_category_id"/>
+                            <field name="mapping_status" readonly="1"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <button name="action_mark_mapped"
+                            type="object"
+                            string="Check Mapping"
+                            class="btn-primary"/>
+                    <group string="Original Data">
+                        <field name="raw_data" readonly="1" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hotel_category_mapping" model="ir.actions.act_window">
+        <field name="name">Item Categories Mapping</field>
+        <field name="res_model">hotel.item.category.mapping</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Product Mapping -->
+
+    <record id="view_hotel_product_mapping_tree" model="ir.ui.view">
+        <field name="name">hotel.product.mapping.tree</field>
+        <field name="model">hotel.product.mapping</field>
+        <field name="arch" type="xml">
+            <tree string="Cloudbeds Product Mapping">
+                <field name="hotel_id"/>
+                <field name="cloudbeds_item_id"/>
+                <field name="cloudbeds_item_name"/>
+                <field name="item_type"/>
+                <field name="category_mapping_id"/>
+                <field name="product_id"/>
+                <field name="mapping_status"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hotel_product_mapping_form" model="ir.ui.view">
+        <field name="name">hotel.product.mapping.form</field>
+        <field name="model">hotel.product.mapping</field>
+        <field name="arch" type="xml">
+            <form string="Product Mapping">
+                <sheet>
+                    <group>
+                        <group string="Cloudbeds">
+                            <field name="hotel_id" readonly="1"/>
+                            <field name="cloudbeds_item_id" readonly="1"/>
+                            <field name="cloudbeds_item_name" readonly="1"/>
+                            <field name="item_type" readonly="1"/>
+                            <field name="sku" readonly="1"/>
+                            <field name="item_code" readonly="1"/>
+                            <field name="cloudbeds_price" readonly="1"/>
+                            <field name="stock_inventory" readonly="1"/>
+                            <field name="category_mapping_id"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                        <group string="Odoo Accounting Mapping">
+
+                            <field name="company_id" invisible="1"/>
+
+                            <field name="product_id"/>
+
+                            <field name="income_account_id"/>
+
+                            <field name="tax_ids"
+                                widget="many2many_tags"/>
+
+                            <field name="mapping_status"
+                                readonly="1"/>
+
+                            <button name="action_mark_mapped"
+                                    type="object"
+                                    string="Check Mapping"
+                                    class="btn-primary"/>
+                        </group>
+                    </group>
+                    <button name="action_mark_mapped"
+                            type="object"
+                            string="Check Mapping"
+                            class="btn-primary"/>
+                    <group string="Original Data">
+                        <field name="raw_data" readonly="1" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hotel_product_mapping" model="ir.actions.act_window">
+        <field name="name">Products &amp; Services Mapping</field>
+        <field name="res_model">hotel.product.mapping</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Menus -->
+
+    <menuitem id="menu_hotel_category_mapping"
+              name="Item Categories Mapping"
+              parent="menu_hotel_configuration"
+              action="action_hotel_category_mapping"
+              sequence="50"
+              groups="group_hotel_manager"/>
+
+    <menuitem id="menu_hotel_product_mapping"
+              name="Products &amp; Services Mapping"
+              parent="menu_hotel_configuration"
+              action="action_hotel_product_mapping"
+              sequence="60"
+              groups="group_hotel_manager"/>
+
+</odoo>

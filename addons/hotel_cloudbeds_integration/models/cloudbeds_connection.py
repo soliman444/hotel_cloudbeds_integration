@@ -357,19 +357,47 @@ class HotelCloudbedsConnection(models.Model):
             stale.write({"active": False})
         return len(seen)
 
+    
     def action_import_reference_data(self):
-        """Create or update Odoo records from the latest saved PMS snapshots.
-
-        This does not call Cloudbeds. Products, taxes, invoices, and journal
-        entries are not created.
-        """
         self.ensure_one()
-        method_count = self._sync_payment_methods()
+
+        if self.state != "connected":
+            raise UserError(
+                _("Test the Cloudbeds connection successfully first.")
+            )
+
+        # All operations below use saved JSON snapshots.
+        # No HTTP request is sent to Cloudbeds.
+
+        payment_count = self._sync_payment_methods()
         channel_count = self._sync_booking_channels()
+
+        category_result = self._sync_item_categories()
+        product_result = self._sync_products()
+
         summary = _(
-            "Imported %s payment methods and %s booking sources from saved JSON."
-        ) % (method_count, channel_count)
-        self.write({"last_message": summary})
+            "Reference Data Import Completed\n\n"
+            "Payment Methods: %s\n"
+            "Booking Sources: %s\n"
+            "Odoo Categories Created: %s\n"
+            "Category Mappings Updated: %s\n"
+            "Odoo Products Created: %s\n"
+            "Product Mappings Updated: %s\n"
+            "Products Pending Review: %s"
+        ) % (
+            payment_count,
+            channel_count,
+            category_result["created"],
+            category_result["updated"],
+            product_result["created"],
+            product_result["updated"],
+            product_result["pending"],
+        )
+
+        self.write({
+            "last_message": summary,
+        })
+
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
@@ -377,9 +405,10 @@ class HotelCloudbedsConnection(models.Model):
                 "title": _("Cloudbeds Reference Data"),
                 "message": summary,
                 "type": "success",
-                "sticky": False,
+                "sticky": True,
             },
         }
+
 
     def _upsert_snapshot(self, dataset, label, state, record_count, raw_response, error_message):
         self.ensure_one()
@@ -517,3 +546,438 @@ class HotelCloudbedsConnection(models.Model):
                 "default_connection_id": self.id,
             },
         }
+
+    
+    def _sync_item_categories(self):
+        self.ensure_one()
+
+        CategoryMapping = self.env[
+            "hotel.item.category.mapping"
+        ].with_context(active_test=False)
+
+        rows = self._get_snapshot_records("item_categories")
+
+        existing = {
+            rec.cloudbeds_category_id: rec
+            for rec in CategoryMapping.search([
+                ("hotel_id", "=", self.hotel_id.id)
+            ])
+        }
+
+        seen = set()
+
+        for row in rows:
+            category_id = str(row.get("categoryID") or "").strip()
+
+            if not category_id:
+                continue
+
+            seen.add(category_id)
+
+            values = {
+                "hotel_id": self.hotel_id.id,
+                "cloudbeds_category_id": category_id,
+                "cloudbeds_category_name": row.get("categoryName") or category_id,
+                "category_code": row.get("categoryCode") or False,
+                "category_color": row.get("categoryColor") or False,
+                "raw_data": self._dump_json(row),
+                "active": True,
+            }
+
+            record = existing.get(category_id)
+
+            if record:
+                record.write(values)
+            else:
+                CategoryMapping.create(values)
+
+        stale = CategoryMapping.search([
+            ("hotel_id", "=", self.hotel_id.id),
+            ("cloudbeds_category_id", "not in", list(seen) or [""]),
+            ("active", "=", True),
+        ])
+
+        if stale:
+            stale.write({"active": False})
+
+        return len(seen)
+
+    def _sync_products(self):
+        self.ensure_one()
+
+        ProductMapping = self.env[
+            "hotel.product.mapping"
+        ].with_context(active_test=False)
+
+        CategoryMapping = self.env[
+            "hotel.item.category.mapping"
+        ]
+
+        rows = self._get_snapshot_records("items")
+
+        existing = {
+            rec.cloudbeds_item_id: rec
+            for rec in ProductMapping.search([
+                ("hotel_id", "=", self.hotel_id.id)
+            ])
+        }
+
+        seen = set()
+
+        for row in rows:
+            item_id = str(row.get("itemID") or "").strip()
+
+            if not item_id:
+                continue
+
+            seen.add(item_id)
+
+            category_id = str(row.get("categoryID") or "").strip()
+
+            category = CategoryMapping.search([
+                ("hotel_id", "=", self.hotel_id.id),
+                ("cloudbeds_category_id", "=", category_id),
+            ], limit=1) if category_id else False
+
+            item_type = row.get("itemType") or "other"
+
+            if item_type not in ("product", "service", "mealplan"):
+                item_type = "other"
+
+            values = {
+                "hotel_id": self.hotel_id.id,
+                "cloudbeds_item_id": item_id,
+                "cloudbeds_item_name": row.get("name") or item_id,
+                "item_code": row.get("itemCode") or False,
+                "sku": row.get("sku") or False,
+                "item_type": item_type,
+                "cloudbeds_price": self._to_float(row.get("price")),
+                "stock_inventory": bool(row.get("stockInventory")),
+                "category_mapping_id": category.id if category else False,
+                "raw_data": self._dump_json(row),
+                "active": True,
+            }
+
+            record = existing.get(item_id)
+
+            if record:
+                record.write(values)
+            else:
+                ProductMapping.create(values)
+
+        stale = ProductMapping.search([
+            ("hotel_id", "=", self.hotel_id.id),
+            ("cloudbeds_item_id", "not in", list(seen) or [""]),
+            ("active", "=", True),
+        ])
+
+        if stale:
+            stale.write({"active": False})
+
+        return len(seen)
+
+    
+    def action_import_reference_data(self):
+        self.ensure_one()
+
+        if self.state != "connected":
+            raise UserError(
+                _("Test the Cloudbeds connection successfully first.")
+            )
+
+        # All operations use saved JSON snapshots.
+        # No HTTP request is sent to Cloudbeds.
+
+        payment_count = self._sync_payment_methods()
+        channel_count = self._sync_booking_channels()
+
+        category_result = self._sync_item_categories()
+        product_result = self._sync_products()
+        tax_result = self._sync_taxes()
+
+        summary = _(
+            "Reference Data Import Completed\n\n"
+            "Payment Methods: %s\n"
+            "Booking Sources: %s\n"
+            "Odoo Categories Created: %s\n"
+            "Category Mappings Updated: %s\n"
+            "Odoo Products Created: %s\n"
+            "Product Mappings Updated: %s\n"
+            "Products Pending Review: %s\n"
+            "Taxes Created: %s\n"
+            "Taxes Updated: %s"
+        ) % (
+            payment_count,
+            channel_count,
+            category_result["created"],
+            category_result["updated"],
+            product_result["created"],
+            product_result["updated"],
+            product_result["pending"],
+            tax_result["created"],
+            tax_result["updated"],
+        )
+
+        self.write({
+            "last_message": summary,
+        })
+
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("Reference Data Import"),
+                "message": summary,
+                "type": "success",
+                "sticky": True,
+            },
+        }
+
+    
+    def _sync_item_categories(self):
+        self.ensure_one()
+
+        Mapping = self.env["hotel.item.category.mapping"]
+        ProductCategory = self.env["product.category"]
+
+        rows = self._get_snapshot_records("item_categories")
+
+        created = 0
+        updated = 0
+
+        for row in rows:
+            category_id = str(row.get("categoryID") or "").strip()
+            category_name = (row.get("categoryName") or "").strip()
+
+            if not category_id or not category_name:
+                continue
+
+            mapping = Mapping.search([
+                ("hotel_id", "=", self.hotel_id.id),
+                ("cloudbeds_category_id", "=", category_id),
+            ], limit=1)
+
+            values = {
+                "hotel_id": self.hotel_id.id,
+                "cloudbeds_category_id": category_id,
+                "cloudbeds_category_name": category_name,
+                "category_code": row.get("categoryCode") or False,
+                "category_color": row.get("categoryColor") or False,
+                "raw_data": self._dump_json(row),
+                "active": True,
+            }
+
+            if mapping and mapping.odoo_category_id:
+                values["odoo_category_id"] = mapping.odoo_category_id.id
+
+            else:
+                # Reuse an existing Odoo category with the exact name.
+                category = ProductCategory.search([
+                    ("name", "=", category_name),
+                    ("parent_id", "=", False),
+                ], limit=1)
+
+                # Create only when no exact category exists.
+                if not category:
+                    category = ProductCategory.create({
+                        "name": category_name,
+                    })
+                    created += 1
+
+                values["odoo_category_id"] = category.id
+
+            if mapping:
+                mapping.write(values)
+                updated += 1
+            else:
+                Mapping.create(values)
+                created += 1
+
+        return {
+            "created": created,
+            "updated": updated,
+        }
+
+    def _get_odoo_product_type(self, cloudbeds_type):
+        # Odoo 17 product.template types:
+        # consu = Goods, service = Service.
+        if cloudbeds_type in ("service", "mealplan"):
+            return "service"
+
+        # Cloudbeds product with stockInventory=False:
+        # import as a non-tracked good, not a service.
+        if cloudbeds_type == "product":
+            return "consu"
+
+        return "service"
+
+    def _sync_products(self):
+        self.ensure_one()
+
+        Mapping = self.env["hotel.product.mapping"]
+        ProductTemplate = self.env["product.template"]
+
+        rows = self._get_snapshot_records("items")
+
+        created = 0
+        updated = 0
+        pending = 0
+
+        for row in rows:
+            item_id = str(row.get("itemID") or "").strip()
+            item_name = (row.get("name") or "").strip()
+
+            if not item_id or not item_name:
+                continue
+
+            mapping = Mapping.search([
+                ("hotel_id", "=", self.hotel_id.id),
+                ("cloudbeds_item_id", "=", item_id),
+            ], limit=1)
+
+            category_id = str(row.get("categoryID") or "").strip()
+
+            category_mapping = False
+
+            if category_id:
+                category_mapping = self.env[
+                    "hotel.item.category.mapping"
+                ].search([
+                    ("hotel_id", "=", self.hotel_id.id),
+                    ("cloudbeds_category_id", "=", category_id),
+                ], limit=1)
+
+            values = {
+                "hotel_id": self.hotel_id.id,
+                "cloudbeds_item_id": item_id,
+                "cloudbeds_item_name": item_name,
+                "item_code": row.get("itemCode") or False,
+                "sku": row.get("sku") or False,
+                "item_type": (
+                    row.get("itemType")
+                    if row.get("itemType") in (
+                        "product", "service", "mealplan"
+                    )
+                    else "other"
+                ),
+                "cloudbeds_price": self._to_float(row.get("price")),
+                "stock_inventory": bool(row.get("stockInventory")),
+                "category_mapping_id": (
+                    category_mapping.id if category_mapping else False
+                ),
+                "raw_data": self._dump_json(row),
+                "active": True,
+            }
+
+            # Keep an existing manual Odoo product mapping.
+            product = mapping.product_id if mapping else False
+
+            if not product:
+                # Reuse only an unambiguous exact-name match.
+                matches = ProductTemplate.search([
+                    ("name", "=", item_name),
+                    ("active", "=", True),
+                ], limit=2)
+
+                if len(matches) == 1:
+                    product = matches.product_variant_id
+
+                elif len(matches) > 1:
+                    # Do not guess between duplicate Odoo products.
+                    pending += 1
+
+                else:
+                    product_values = {
+                        "name": item_name,
+                        "type": self._get_odoo_product_type(
+                            row.get("itemType")
+                        ),
+                        "sale_ok": True,
+                        "purchase_ok": False,
+                    }
+
+                    if (
+                        category_mapping
+                        and category_mapping.odoo_category_id
+                    ):
+                        product_values["categ_id"] = (
+                            category_mapping.odoo_category_id.id
+                        )
+
+                    template = ProductTemplate.create(product_values)
+                    product = template.product_variant_id
+                    created += 1
+
+            if product:
+                values["product_id"] = product.id
+                values["mapping_status"] = "mapped"
+            else:
+                values["mapping_status"] = "pending"
+
+            if mapping:
+                mapping.write(values)
+                updated += 1
+            else:
+                Mapping.create(values)
+                updated += 1
+
+        return {
+            "created": created,
+            "updated": updated,
+            "pending": pending,
+        }
+    
+    def _sync_taxes(self):
+        self.ensure_one()
+
+        TaxMapping = self.env["hotel.tax.mapping"]
+
+        rows = self._get_snapshot_records("taxes_fees")
+
+        created = 0
+        updated = 0
+
+        for row in rows:
+
+            # Import taxes only.
+            # Fees such as Service Charges are intentionally excluded.
+            if row.get("type") != "tax":
+                continue
+
+            tax_id = str(row.get("taxID") or "").strip()
+
+            if not tax_id:
+                continue
+
+            mapping = TaxMapping.search([
+                ("hotel_id", "=", self.hotel_id.id),
+                ("cloudbeds_tax_id", "=", tax_id),
+            ], limit=1)
+
+            values = {
+                "hotel_id": self.hotel_id.id,
+                "cloudbeds_tax_id": tax_id,
+                "cloudbeds_tax_name": row.get("name") or tax_id,
+                "cloudbeds_code": row.get("code") or False,
+                "amount": self._to_float(row.get("amount")),
+                "amount_type": row.get("amountType") or False,
+                "inclusive_or_exclusive": (
+                    row.get("inclusiveOrExclusive") or False
+                ),
+                "cloudbeds_kind": row.get("kind") or False,
+                "raw_data": self._dump_json(row),
+                "active": not bool(row.get("isDeleted")),
+            }
+
+            if mapping:
+                mapping.write(values)
+                updated += 1
+            else:
+                TaxMapping.create(values)
+                created += 1
+
+        return {
+            "created": created,
+            "updated": updated,
+        }
+
