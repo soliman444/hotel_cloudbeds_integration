@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cloudbeds_import_snapshot_tree" model="ir.ui.view">
+        <field name="name">hotel.cloudbeds.import.snapshot.tree</field>
+        <field name="model">hotel.cloudbeds.import.snapshot</field>
+        <field name="arch" type="xml">
+            <tree string="Cloudbeds Import History" create="false" edit="false" delete="false">
+                <field name="imported_at"/>
+                <field name="hotel_id"/>
+                <field name="name"/>
+                <field name="dataset"/>
+                <field name="record_count"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'success'"
+                       decoration-danger="state == 'failed'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_cloudbeds_import_snapshot_form" model="ir.ui.view">
+        <field name="name">hotel.cloudbeds.import.snapshot.form</field>
+        <field name="model">hotel.cloudbeds.import.snapshot</field>
+        <field name="arch" type="xml">
+            <form string="Import Details" create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="hotel_id"/>
+                        <field name="connection_id"/>
+                        <field name="dataset"/>
+                        <field name="state"/>
+                        <field name="record_count"/>
+                        <field name="imported_at"/>
+                    </group>
+                    <group string="Error Details">
+                        <field name="error_message" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Raw API Response">
+                            <field name="raw_response" readonly="1" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cloudbeds_import_snapshot_search" model="ir.ui.view">
+        <field name="name">hotel.cloudbeds.import.snapshot.search</field>
+        <field name="model">hotel.cloudbeds.import.snapshot</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="hotel_id"/>
+                <field name="name"/>
+                <field name="dataset"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <filter name="success" string="Success" domain="[('state', '=', 'success')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_hotel" string="Hotel" context="{'group_by': 'hotel_id'}"/>
+                    <filter name="group_dataset" string="Dataset" context="{'group_by': 'dataset'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cloudbeds_import_snapshots" model="ir.actions.act_window">
+        <field name="name">Cloudbeds Import History</field>
+        <field name="res_model">hotel.cloudbeds.import.snapshot</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_cloudbeds_import_snapshots"
+              name="Import History"
+              parent="menu_hotel_configuration"
+              action="action_cloudbeds_import_snapshots"
+              sequence="50"
+              groups="group_hotel_manager"/>
+
+</odoo>

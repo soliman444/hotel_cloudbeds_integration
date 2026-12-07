@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cloudbeds_connection_tree" model="ir.ui.view">
+        <field name="name">hotel.cloudbeds.connection.tree</field>
+        <field name="model">hotel.cloudbeds.connection</field>
+        <field name="arch" type="xml">
+            <tree string="Cloudbeds Connections">
+                <field name="hotel_id"/>
+                <field name="property_id"/>
+                <field name="state"/>
+                <field name="api_key_configured"/>
+                <field name="last_test_at"/>
+                <field name="last_import_at"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_cloudbeds_connection_form" model="ir.ui.view">
+        <field name="name">hotel.cloudbeds.connection.form</field>
+        <field name="model">hotel.cloudbeds.connection</field>
+        <field name="arch" type="xml">
+            <form string="Cloudbeds Connection">
+                <header>
+                    <button name="action_test_connection" type="object" string="Test Connection"
+                            class="oe_highlight"
+                            groups="hotel_cloudbeds_integration.group_hotel_manager"/>
+                    <button name="action_import_configuration" type="object"
+                            string="Import Configuration"
+                            groups="hotel_cloudbeds_integration.group_hotel_manager"/>
+                    <button name="action_import_reference_data" type="object"
+                            string="Import Reference Data"
+                            class="btn-primary"
+                            invisible="state != 'connected'"
+                            groups="hotel_cloudbeds_integration.group_hotel_manager"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="not_connected,connected,error"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Connection">
+                            <field name="active"/>
+                            <field name="hotel_id"/>
+                            <field name="property_id"/>
+                            <field name="auth_type"/>
+                            <field name="api_key_input" password="True"
+                                   placeholder="Enter API key; it is encrypted when saved"
+                                   groups="hotel_cloudbeds_integration.group_hotel_manager"/>
+                            <field name="api_key_configured" readonly="1"/>
+                        </group>
+                        <group string="Status">
+                            <field name="last_test_at" readonly="1"/>
+                            <field name="last_import_at" readonly="1"/>
+                            <field name="last_message" readonly="1"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="alert">
+                        The encrypted credential is intentionally hidden. Only its configured status is shown.
+                        Import Configuration stores the raw PMS response for each dataset and updates that snapshot on the next import.
+                        Import Reference Data converts the saved payment methods and booking sources into searchable Odoo records without calling Cloudbeds again.
+                        It does not create products, taxes, invoices, or journal entries.
+                        Accounting transaction codes stay out of this import because they use a separate OAuth token.
+                    </div>
+                    <notebook>
+                        <page string="Import History"
+                              groups="hotel_cloudbeds_integration.group_hotel_manager">
+                            <field name="import_snapshot_ids" readonly="1">
+                                <tree create="false" edit="false" delete="false">
+                                    <field name="imported_at"/>
+                                    <field name="name"/>
+                                    <field name="dataset"/>
+                                    <field name="record_count"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'success'"
+                                           decoration-danger="state == 'failed'"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cloudbeds_connections" model="ir.actions.act_window">
+        <field name="name">Cloudbeds Connections</field>
+        <field name="res_model">hotel.cloudbeds.connection</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <menuitem id="menu_cloudbeds_connections" name="Cloudbeds Connections"
+              parent="menu_hotel_configuration" action="action_cloudbeds_connections"
+              sequence="20" groups="group_hotel_manager"/>
+</odoo>

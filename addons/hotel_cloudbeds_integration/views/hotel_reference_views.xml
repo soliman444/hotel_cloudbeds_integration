@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hotel_payment_method_tree" model="ir.ui.view">
+        <field name="name">hotel.payment.method.tree</field>
+        <field name="model">hotel.payment.method</field>
+        <field name="arch" type="xml">
+            <tree string="Hotel Payment Methods">
+                <field name="hotel_id"/>
+                <field name="name"/>
+                <field name="cloudbeds_code"/>
+                <field name="cloudbeds_method"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hotel_payment_method_form" model="ir.ui.view">
+        <field name="name">hotel.payment.method.form</field>
+        <field name="model">hotel.payment.method</field>
+        <field name="arch" type="xml">
+            <form string="Payment Method">
+                <sheet>
+                    <group>
+                        <field name="hotel_id" readonly="1"/>
+                        <field name="name" readonly="1"/>
+                        <field name="cloudbeds_code" readonly="1"/>
+                        <field name="cloudbeds_method" readonly="1"/>
+                        <field name="active"/>
+                    </group>
+                    <group string="Card Types">
+                        <field name="card_types_json" readonly="1" nolabel="1"/>
+                    </group>
+                    <group string="Original Data">
+                        <field name="raw_data" readonly="1" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hotel_payment_method_search" model="ir.ui.view">
+        <field name="name">hotel.payment.method.search</field>
+        <field name="model">hotel.payment.method</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="cloudbeds_code"/>
+                <field name="hotel_id"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_hotel" string="Hotel" context="{'group_by': 'hotel_id'}"/>
+                    <filter name="group_method" string="Cloudbeds Method" context="{'group_by': 'cloudbeds_method'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hotel_payment_methods" model="ir.actions.act_window">
+        <field name="name">Payment Methods</field>
+        <field name="res_model">hotel.payment.method</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_hotel_booking_channel_tree" model="ir.ui.view">
+        <field name="name">hotel.booking.channel.tree</field>
+        <field name="model">hotel.booking.channel</field>
+        <field name="arch" type="xml">
+            <tree string="Booking Sources">
+                <field name="hotel_id"/>
+                <field name="source_name"/>
+                <field name="cloudbeds_source_id"/>
+                <field name="is_third_party"/>
+                <field name="payment_collect"/>
+                <field name="commission"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hotel_booking_channel_form" model="ir.ui.view">
+        <field name="name">hotel.booking.channel.form</field>
+        <field name="model">hotel.booking.channel</field>
+        <field name="arch" type="xml">
+            <form string="Booking Source">
+                <sheet>
+                    <group>
+                        <field name="hotel_id" readonly="1"/>
+                        <field name="source_name" readonly="1"/>
+                        <field name="cloudbeds_source_id" readonly="1"/>
+                        <field name="property_id" readonly="1"/>
+                        <field name="is_third_party" readonly="1"/>
+                        <field name="payment_collect" readonly="1"/>
+                        <field name="commission" readonly="1"/>
+                        <field name="active"/>
+                    </group>
+                    <notebook>
+                        <page string="Taxes">
+                            <field name="taxes_json" readonly="1" nolabel="1"/>
+                        </page>
+                        <page string="Fees">
+                            <field name="fees_json" readonly="1" nolabel="1"/>
+                        </page>
+                        <page string="Original Data">
+                            <field name="raw_data" readonly="1" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hotel_booking_channel_search" model="ir.ui.view">
+        <field name="name">hotel.booking.channel.search</field>
+        <field name="model">hotel.booking.channel</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="source_name"/>
+                <field name="cloudbeds_source_id"/>
+                <field name="hotel_id"/>
+                <filter name="hotel_collect" string="Hotel Collect" domain="[('payment_collect', '=', 'hotel')]"/>
+                <filter name="channel_collect" string="Channel Collect" domain="[('payment_collect', '=', 'channel')]"/>
+                <filter name="third_party" string="Third Party" domain="[('is_third_party', '=', True)]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_hotel" string="Hotel" context="{'group_by': 'hotel_id'}"/>
+                    <filter name="group_collect" string="Payment Collect" context="{'group_by': 'payment_collect'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hotel_booking_channels" model="ir.actions.act_window">
+        <field name="name">Booking Sources</field>
+        <field name="res_model">hotel.booking.channel</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_hotel_payment_methods"
+              name="Payment Methods"
+              parent="menu_hotel_configuration"
+              action="action_hotel_payment_methods"
+              sequence="30"
+              groups="group_hotel_manager"/>
+
+    <menuitem id="menu_hotel_booking_channels"
+              name="Booking Sources"
+              parent="menu_hotel_configuration"
+              action="action_hotel_booking_channels"
+              sequence="40"
+              groups="group_hotel_manager"/>
+
+</odoo>

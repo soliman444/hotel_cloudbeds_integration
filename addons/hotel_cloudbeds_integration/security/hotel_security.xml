@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_hotel_user" model="res.groups">
+        <field name="name">Hotel Integration User</field>
+        <field name="category_id" ref="base.module_category_services"/>
+    </record>
+    <record id="group_hotel_manager" model="res.groups">
+        <field name="name">Hotel Integration Manager</field>
+        <field name="category_id" ref="base.module_category_services"/>
+        <field name="implied_ids" eval="[(4, ref('group_hotel_user'))]"/>
+    </record>
+</odoo>

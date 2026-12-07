@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hotel_property_user,hotel.property user,model_hotel_property,group_hotel_user,1,0,0,0
+access_hotel_property_manager,hotel.property manager,model_hotel_property,group_hotel_manager,1,1,1,1
+access_cloudbeds_connection_user,cloudbeds.connection user,model_hotel_cloudbeds_connection,group_hotel_user,1,0,0,0
+access_cloudbeds_connection_manager,cloudbeds.connection manager,model_hotel_cloudbeds_connection,group_hotel_manager,1,1,1,1
+access_cloudbeds_import_snapshot_manager,cloudbeds.import.snapshot manager,model_hotel_cloudbeds_import_snapshot,group_hotel_manager,1,1,1,1
+access_hotel_payment_method_manager,hotel.payment.method manager,model_hotel_payment_method,group_hotel_manager,1,1,1,1
+access_hotel_booking_channel_manager,hotel.booking.channel manager,model_hotel_booking_channel,group_hotel_manager,1,1,1,1

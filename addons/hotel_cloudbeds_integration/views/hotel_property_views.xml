@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hotel_property_tree" model="ir.ui.view">
+        <field name="name">hotel.property.tree</field><field name="model">hotel.property</field>
+        <field name="arch" type="xml"><tree string="Hotels">
+            <field name="name"/><field name="code"/><field name="company_id"/>
+            <field name="currency_id"/><field name="cloudbeds_property_id"/>
+            <field name="analytic_account_id"/><field name="active" optional="hide"/>
+        </tree></field>
+    </record>
+    <record id="view_hotel_property_form" model="ir.ui.view">
+        <field name="name">hotel.property.form</field><field name="model">hotel.property</field>
+        <field name="arch" type="xml"><form string="Hotel"><sheet>
+            <div class="oe_title"><label for="name"/><h1><field name="name"/></h1></div>
+            <group><group string="Hotel Details">
+                <field name="code"/><field name="company_id"/><field name="currency_id"/>
+                <field name="analytic_account_id"/><field name="active"/>
+            </group><group string="Cloudbeds">
+                <field name="cloudbeds_property_id"/>
+                <div class="o_form_label">API credentials are managed in the Connections tab.</div>
+            </group></group>
+            <notebook>
+                <page string="Cloudbeds Connections">
+                    <field name="cloudbeds_connection_ids" context="{'default_hotel_id': id}">
+                        <tree><field name="name"/><field name="property_id"/><field name="state"/>
+                            <field name="api_key_configured"/><field name="last_test_at"/>
+                            <field name="last_import_at"/></tree>
+                        <form><sheet><group>
+                            <field name="hotel_id" readonly="1"/><field name="property_id"/>
+                            <field name="auth_type"/><field name="api_key_input" password="True"/>
+                            <field name="api_key_configured" readonly="1"/><field name="state" readonly="1"/>
+                            <field name="last_test_at" readonly="1"/><field name="last_import_at" readonly="1"/>
+                            <field name="last_message" readonly="1"/>
+                        </group><footer>
+                            <button name="action_test_connection" type="object" string="Test Connection" class="btn-primary"/>
+                            <button name="action_import_configuration" type="object" string="Import Configuration" class="btn-secondary"/>
+                            <button name="action_import_reference_data" type="object" string="Import Reference Data" class="btn-primary"
+                                    invisible="state != 'connected'"/>
+                            <button string="Close" special="cancel" class="btn-secondary"/>
+                        </footer></sheet></form>
+                    </field>
+                </page>
+                <page string="Notes"><field name="notes"/></page>
+            </notebook>
+        </sheet></form></field>
+    </record>
+    <record id="action_hotel_property" model="ir.actions.act_window">
+        <field name="name">Hotels</field><field name="res_model">hotel.property</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <menuitem id="menu_hotel_root" name="Hotel Management" sequence="35"
+              groups="group_hotel_user,group_hotel_manager"/>
+    <menuitem id="menu_hotel_configuration" name="Configuration" parent="menu_hotel_root"
+              sequence="90" groups="group_hotel_manager"/>
+    <menuitem id="menu_hotel_properties" name="Hotels" parent="menu_hotel_configuration"
+              action="action_hotel_property" sequence="10" groups="group_hotel_manager"/>
+</odoo>

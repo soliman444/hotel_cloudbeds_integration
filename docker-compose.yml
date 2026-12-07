@@ -1,0 +1,42 @@
+
+services:
+  db:
+    image: postgres:15
+    container_name: hotel_cloudbeds_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: hotel_dev_password
+    volumes:
+      - hotel_cloudbeds_db_data:/var/lib/postgresql/data
+    networks:
+      - hotel_cloudbeds_network
+
+  odoo:
+    image: odoo:17.0
+    container_name: hotel_cloudbeds_odoo
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: hotel_dev_password
+      CLOUDBEDS_FERNET_KEY: ${CLOUDBEDS_FERNET_KEY}
+    volumes:
+      - ./config/odoo.conf:/etc/odoo/odoo.conf
+      - ./addons:/mnt/extra-addons
+      - hotel_cloudbeds_odoo_data:/var/lib/odoo
+    networks:
+      - hotel_cloudbeds_network
+
+volumes:
+  hotel_cloudbeds_db_data:
+  hotel_cloudbeds_odoo_data:
+
+networks:
+  hotel_cloudbeds_network:
+    driver: bridge
