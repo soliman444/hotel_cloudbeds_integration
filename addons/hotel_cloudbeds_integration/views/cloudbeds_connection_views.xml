@@ -32,6 +32,12 @@
                             class="btn-primary"
                             invisible="state != 'connected'"
                             groups="hotel_cloudbeds_integration.group_hotel_manager"/>
+                    <button name="action_import_checked_in_reservations"
+                            type="object"
+                            string="Import Checked-in Reservations"
+                            class="btn-primary"
+                            invisible="state != 'connected'"
+                            groups="hotel_cloudbeds_integration.group_hotel_manager"/>        
                     <field name="state" widget="statusbar"
                            statusbar_visible="not_connected,connected,error"/>
                 </header>

@@ -228,6 +228,12 @@ class HotelCloudbedsConnection(models.Model):
             if isinstance(data, dict):
                 return [data] if data else []
             return self._flatten_records(data)
+        if dataset == "reservations":
+            if isinstance(data, dict):
+                return self._flatten_records(
+                    data.get("reservations", [])
+                )
+            return self._flatten_records(data)    
         if dataset == "taxes_fees" and isinstance(data, dict):
             records = []
             records.extend(self._flatten_records(data.get("taxes", [])))
@@ -981,3 +987,172 @@ class HotelCloudbedsConnection(models.Model):
             "updated": updated,
         }
 
+    
+    def _get_reservation_value(self, row, *keys):
+        for key in keys:
+            value = row.get(key)
+            if value not in (None, ""):
+                return value
+        return False
+
+    def _sync_reservation_records(self, rows):
+        self.ensure_one()
+
+        Reservation = self.env["hotel.reservation"]
+
+        created = 0
+        updated = 0
+
+        for row in rows:
+            reservation_id = str(
+                self._get_reservation_value(
+                    row,
+                    "reservationID",
+                    "reservationId",
+                ) or ""
+            ).strip()
+
+            if not reservation_id:
+                continue
+
+            guest = self._get_reservation_value(
+                row,
+                "guestName",
+                "guest_name",
+            )
+
+            guest_id = self._get_reservation_value(
+                row,
+                "guestID",
+                "guestId",
+            )
+
+            source_id = self._get_reservation_value(
+                row,
+                "sourceID",
+                "sourceId",
+            )
+
+            check_in = self._get_reservation_value(
+                row,
+                "startDate",
+                "checkIn",
+                "checkInDate",
+            )
+
+            check_out = self._get_reservation_value(
+                row,
+                "endDate",
+                "checkOut",
+                "checkOutDate",
+            )
+
+            status = self._get_reservation_value(
+                row,
+                "status",
+            )
+
+            values = {
+                "hotel_id": self.hotel_id.id,
+                "connection_id": self.id,
+                "reservation_id": reservation_id,
+                "reservation_status": str(status or ""),
+                "guest_name": str(guest or ""),
+                "guest_cloudbeds_id": str(guest_id or ""),
+                "source_id": str(source_id or ""),
+                "check_in_date": check_in or False,
+                "check_out_date": check_out or False,
+                "cloudbeds_balance": self._to_float(
+                    row.get("balance")
+                ),
+                "financial_data_status": "unknown",
+                "raw_data": self._dump_json(row),
+                "imported_at": fields.Datetime.now(),
+            }
+
+            record = Reservation.search([
+                ("hotel_id", "=", self.hotel_id.id),
+                ("reservation_id", "=", reservation_id),
+            ], limit=1)
+
+            if record:
+                record.write(values)
+                updated += 1
+            else:
+                Reservation.create(values)
+                created += 1
+
+        return {
+            "created": created,
+            "updated": updated,
+        }
+
+    def action_import_checked_in_reservations(self):
+        self.ensure_one()
+
+        if self.state != "connected":
+            raise UserError(
+                _("Test the Cloudbeds connection first.")
+            )
+
+        if not self.property_id:
+            raise UserError(
+                _("Cloudbeds Property ID is required.")
+            )
+
+        all_rows = []
+        page_number = 1
+        page_size = 100
+
+        while True:
+            payload, raw_response = self._cloudbeds_get(
+                "getReservations",
+                {
+                    "propertyID": self.property_id,
+                    "status": "checked_in",
+                    "includeGuestsDetails": "true",
+                    "includeAllRooms": "true",
+                    "pageNumber": page_number,
+                    "pageSize": page_size,
+                },
+            )
+
+            rows = self._extract_dataset_records(
+                "reservations",
+                payload,
+            )
+
+            all_rows.extend(rows)
+
+            if len(rows) < page_size:
+                break
+
+            page_number += 1
+
+            if page_number > 100:
+                raise UserError(
+                    _("Reservation import stopped after 100 pages. "
+                      "Please narrow the import period.")
+                )
+
+        result = self._sync_reservation_records(all_rows)
+
+        message = _(
+            "Checked-in reservations imported.\n"
+            "Created: %s\n"
+            "Updated: %s"
+        ) % (
+            result["created"],
+            result["updated"],
+        )
+
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("Reservations Import"),
+                "message": message,
+                "type": "success",
+                "sticky": True,
+            },
+        }

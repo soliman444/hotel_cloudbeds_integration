@@ -9,3 +9,4 @@ access_hotel_booking_channel_manager,hotel.booking.channel manager,model_hotel_b
 access_hotel_item_category_mapping_manager,hotel.item.category.mapping manager,model_hotel_item_category_mapping,group_hotel_manager,1,1,1,1
 access_hotel_product_mapping_manager,hotel.product.mapping manager,model_hotel_product_mapping,group_hotel_manager,1,1,1,1
 access_hotel_tax_mapping_manager,hotel.tax.mapping manager,model_hotel_tax_mapping,group_hotel_manager,1,1,1,1
+access_hotel_reservation_manager,hotel.reservation manager,model_hotel_reservation,group_hotel_manager,1,1,1,1

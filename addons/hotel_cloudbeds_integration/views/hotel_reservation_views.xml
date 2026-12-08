@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_hotel_reservation_tree" model="ir.ui.view">
+        <field name="name">hotel.reservation.tree</field>
+        <field name="model">hotel.reservation</field>
+        <field name="arch" type="xml">
+            <tree string="Hotel Reservations">
+                <field name="reservation_id"/>
+                <field name="hotel_id"/>
+                <field name="guest_name"/>
+                <field name="source_id"/>
+                <field name="check_in_date"/>
+                <field name="check_out_date"/>
+                <field name="reservation_status"/>
+                <field name="revenue_status" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hotel_reservation_form" model="ir.ui.view">
+        <field name="name">hotel.reservation.form</field>
+        <field name="model">hotel.reservation</field>
+        <field name="arch" type="xml">
+            <form string="Hotel Reservation">
+                <sheet>
+                    <group>
+                        <group string="Reservation">
+                            <field name="hotel_id" readonly="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="connection_id" readonly="1"/>
+                            <field name="reservation_id" readonly="1"/>
+                            <field name="reservation_status" readonly="1"/>
+                        </group>
+
+                        <group string="Guest">
+                            <field name="guest_name" readonly="1"/>
+                            <field name="guest_cloudbeds_id" readonly="1"/>
+                            <field name="source_id" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Stay">
+                        <field name="check_in_date" readonly="1"/>
+                        <field name="check_out_date" readonly="1"/>
+                    </group>
+
+                    
+                    <group string="Financial Information">
+
+                        <group>
+                            <field name="cloudbeds_balance" readonly="1"/>
+                            <field name="gross_amount" readonly="1"/>
+                            <field name="commission_amount" readonly="1"/>
+                            <field name="tax_deductions_amount" readonly="1"/>
+                        </group>
+
+                        <group>
+                            <field name="other_fees_amount" readonly="1"/>
+                            <field name="other_deductions_amount" readonly="1"/>
+                            <field name="net_settlement_amount" readonly="1"/>
+                            <field name="actual_payout_amount" readonly="1"/>
+                        </group>
+
+                    </group>
+
+                    <group string="Financial Verification">
+                        <field name="financial_data_status" readonly="1"/>
+                    </group>
+
+                    <group string="Accounting">
+                        <field name="revenue_status" readonly="1"/>
+                        <field name="invoice_id" readonly="1"/>
+                    </group>
+
+
+                    <group string="Import">
+                        <field name="imported_at" readonly="1"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Original Cloudbeds Data">
+                            <field name="raw_data"
+                                   readonly="1"
+                                   nolabel="1"/>
+                        </page>
+                        <page string="Financial Details">
+                            <field name="financial_raw_data"
+                                readonly="1"
+                                nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hotel_reservations"
+            model="ir.actions.act_window">
+        <field name="name">Reservations</field>
+        <field name="res_model">hotel.reservation</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_hotel_reservations"
+              name="Reservations"
+              parent="menu_hotel_root"
+              action="action_hotel_reservations"
+              sequence="20"
+              groups="group_hotel_manager"/>
+
+</odoo>

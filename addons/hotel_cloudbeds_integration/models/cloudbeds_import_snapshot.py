@@ -27,6 +27,7 @@ class CloudbedsImportSnapshot(models.Model):
             ("items", "Products and Services"),
             ("item_categories", "Item Categories"),
             ("taxes_fees", "Taxes and Fees"),
+            ("reservations", "Reservations"),
         ],
         required=True,
         index=True,
