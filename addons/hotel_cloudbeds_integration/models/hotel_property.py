@@ -112,6 +112,19 @@ class HotelProperty(models.Model):
                "('account_type', '=', 'asset_receivable')]",
     )
 
+    
+    unallocated_collection_account_id = fields.Many2one(
+        "account.account",
+        string="Unallocated Collection Receivable",
+        check_company=True,
+        domain="[('company_id', '=', company_id), "
+               "('account_type', '=', 'asset_current'), "
+               "('reconcile', '=', True)]",
+        help="Temporary receivable account for unresolved collection balances.",
+    )
+
+
+
     # Accounting Journals
 
     bank_journal_ids = fields.Many2many(

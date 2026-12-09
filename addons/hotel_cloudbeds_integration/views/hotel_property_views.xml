@@ -67,6 +67,7 @@
                         <group>
                             <field name="guest_receivable_account_id"/>
                             <field name="platform_receivable_account_id"/>
+                            <field name="unallocated_collection_account_id"/>
                         </group>
 
                         <group>

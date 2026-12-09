@@ -1,7 +1,7 @@
 
 {
     "name": "Hotel Cloudbeds Integration",
-    "version": "17.0.13.0.0",
+    "version": "17.0.16.0.0",
     "category": "Services/Hotel",
     "summary": "Multi-hotel Cloudbeds integration",
     "license": "LGPL-3",

@@ -8,3 +8,5 @@ from . import hotel_item_category_mapping
 from . import hotel_tax_mapping
 from . import hotel_revenue
 from . import hotel_reservation
+from . import hotel_reservation_line
+from . import hotel_accounting
