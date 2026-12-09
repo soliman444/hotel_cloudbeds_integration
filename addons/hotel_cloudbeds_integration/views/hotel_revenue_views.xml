@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List View -->
+
+    <record id="view_hotel_revenue_tree"
+            model="ir.ui.view">
+
+        <field name="name">hotel.revenue.tree</field>
+        <field name="model">hotel.revenue</field>
+
+        <field name="arch" type="xml">
+
+            <tree string="Daily Revenue">
+
+                <field name="report_date"/>
+                <field name="hotel_id"/>
+                <field name="currency_id" column_invisible="1"/>
+
+                <field name="room_revenue"
+                       sum="Room Revenue"/>
+
+                <field name="items_revenue"
+                       sum="Items Revenue"/>
+
+                <field name="revenue_total"
+                       sum="Total Revenue"/>
+
+                <field name="payments_total"
+                       sum="Payments"/>
+
+                <field name="net_movement"
+                       sum="Net Movement"/>
+
+                <field name="difference"/>
+
+                <field name="state"
+                       widget="badge"
+                       decoration-success="state == 'reviewed'"
+                       decoration-info="state == 'synced'"
+                       decoration-muted="state == 'draft'"/>
+                
+                    <field name="accounting_mapping_status"
+                        widget="badge"
+                        decoration-success="accounting_mapping_status == 'mapped'"
+                        decoration-warning="accounting_mapping_status == 'partial'"
+                        decoration-muted="accounting_mapping_status == 'pending'"/>
+
+                    <field name="pending_line_count"
+                        optional="show"/>
+
+
+                <field name="last_sync_at"/>
+
+            </tree>
+
+        </field>
+
+    </record>
+
+
+    <!-- Form View -->
+
+    <record id="view_hotel_revenue_form"
+            model="ir.ui.view">
+
+        <field name="name">hotel.revenue.form</field>
+        <field name="model">hotel.revenue</field>
+
+        <field name="arch" type="xml">
+
+            <form string="Daily Revenue">
+
+                <header>
+
+                    <button name="action_sync_revenue"
+                            type="object"
+                            string="Synchronize"
+                            class="oe_highlight"
+                            invisible="state == 'reviewed'"/>
+
+                    <button name="action_review"
+                            type="object"
+                            string="Mark Reviewed"
+                            class="btn-primary"
+                            invisible="state != 'synced'"/>
+                    
+                    <button name="action_map_accounting"
+                            type="object"
+                            string="Map Accounting"
+                            class="btn-primary"
+                            invisible="state == 'draft'"/>
+                            
+
+                    <button name="action_reset_draft"
+                            type="object"
+                            string="Reset to Draft"
+                            invisible="state == 'draft'"/>
+
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,synced,reviewed"/>
+
+                </header>
+
+                <sheet>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+
+                        <group string="Report Information">
+
+                            <field name="hotel_id"
+                                   readonly="last_sync_at != False"/>
+
+                            <field name="company_id"
+                                   invisible="1"/>
+
+                            <field name="currency_id"
+                                   readonly="1"/>
+
+                            <field name="report_date"
+                                   readonly="last_sync_at != False"/>
+
+                        </group>
+
+                        <group string="Synchronization">
+
+                            <field name="last_sync_at"/>
+                            <field name="aggregated_count"/>
+
+                        </group>
+
+                    </group>
+
+                    <group>
+
+                        <group string="Revenue">
+
+                            <field name="room_revenue"/>
+                            <field name="items_revenue"/>
+                            <field name="addon_revenue"/>
+                            <field name="cancellation_revenue"/>
+                            <field name="adjustments_total"/>
+                            <field name="revenue_total"/>
+
+                        </group>
+
+                        <group string="Payments and Other Movements">
+
+                            <field name="payments_total"/>
+                            <field name="refunds_total"/>
+                            <field name="disputes_total"/>
+                            <field name="taxes_total"/>
+                            <field name="fees_total"/>
+                            <field name="other_total"/>
+
+                        </group>
+
+                    </group>
+
+                    <group string="Accounting Mapping">
+
+                        <group>
+
+                            <field name="accounting_mapping_status"
+                                widget="badge"
+                                decoration-success="accounting_mapping_status == 'mapped'"
+                                decoration-warning="accounting_mapping_status == 'partial'"
+                                decoration-muted="accounting_mapping_status == 'pending'"/>
+
+                            <field name="last_mapping_at"/>
+
+                        </group>
+
+                        <group>
+
+                            <field name="mapped_line_count"/>
+                            <field name="pending_line_count"/>
+
+                        </group>
+
+                    </group>
+
+
+                    <group string="Cloudbeds Reconciliation">
+
+                        <field name="net_movement"/>
+                        <field name="cloudbeds_total"/>
+                        <field name="difference"/>
+
+                    </group>
+
+
+                    <notebook>
+
+                        <page string="Report Details">
+
+                            <field name="line_ids"
+                                   readonly="1">
+
+                                <tree create="0"
+                                      edit="0"
+                                      delete="0">
+
+                                    <field name="currency_id"
+                                           column_invisible="1"/>
+
+                                    <field name="transaction_type"/>
+                                    <field name="source_name"/>
+                                    <field name="category"/>
+                                    <field name="amount"
+                                           sum="Total"/>
+
+                                </tree>
+
+                            </field>
+
+                        </page>
+
+                        <page string="Accounting Mapping">
+
+                            <field name="line_ids" readonly="1">
+
+                                <tree create="0"
+                                    edit="0"
+                                    delete="0">
+
+                                    <field name="currency_id"
+                                        column_invisible="1"/>
+
+                                    <field name="source_name"/>
+
+                                    <field name="category"
+                                        optional="hide"/>
+
+                                    <field name="amount"
+                                        sum="Total"/>
+
+                                    <field name="product_id"
+                                        optional="show"/>
+
+                                    <field name="account_id"/>
+
+                                    <field name="journal_id"/>
+
+                                    <field name="payment_method_id"
+                                        optional="hide"/>
+
+                                    <field name="analytic_account_id"
+                                        optional="hide"/>
+
+                                    <field name="tax_ids"
+                                        widget="many2many_tags"
+                                        optional="hide"/>
+
+                                    <field name="mapping_status"
+                                        widget="badge"
+                                        decoration-success="mapping_status == 'mapped'"
+                                        decoration-warning="mapping_status == 'pending'"/>
+
+                                    <field name="mapping_message"/>
+
+                                </tree>
+
+                            </field>
+
+                        </page>
+
+
+                        <page string="Original Cloudbeds Data">
+
+                            <field name="raw_response"
+                                   readonly="1"
+                                   nolabel="1"/>
+
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+
+            </form>
+
+        </field>
+
+    </record>
+
+
+    <!-- Search View -->
+
+    <record id="view_hotel_revenue_search"
+            model="ir.ui.view">
+
+        <field name="name">hotel.revenue.search</field>
+        <field name="model">hotel.revenue</field>
+
+        <field name="arch" type="xml">
+
+            <search>
+
+                <field name="hotel_id"/>
+                <field name="report_date"/>
+
+                <filter name="draft"
+                        string="Draft"
+                        domain="[('state','=','draft')]"/>
+
+                <filter name="synchronized"
+                        string="Synchronized"
+                        domain="[('state','=','synced')]"/>
+
+                <filter name="reviewed"
+                        string="Reviewed"
+                        domain="[('state','=','reviewed')]"/>
+
+                <group expand="0" string="Group By">
+
+                    <filter name="group_hotel"
+                            string="Hotel"
+                            context="{'group_by':'hotel_id'}"/>
+
+                    <filter name="group_date"
+                            string="Service Date"
+                            context="{'group_by':'report_date'}"/>
+
+                </group>
+
+            </search>
+
+        </field>
+
+    </record>
+
+
+    <!-- Window Action -->
+
+    <record id="action_hotel_revenue"
+            model="ir.actions.act_window">
+
+        <field name="name">Daily Revenue</field>
+        <field name="res_model">hotel.revenue</field>
+        <field name="view_mode">tree,form</field>
+
+        <field name="search_view_id"
+               ref="view_hotel_revenue_search"/>
+
+    </record>
+
+
+    <!-- Menu -->
+
+    <menuitem id="menu_hotel_revenue"
+              name="Daily Revenue"
+              parent="menu_hotel_root"
+              action="action_hotel_revenue"
+              sequence="25"
+              groups="group_hotel_manager"/>
+
+</odoo>

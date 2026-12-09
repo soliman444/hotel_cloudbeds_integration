@@ -10,3 +10,5 @@ access_hotel_item_category_mapping_manager,hotel.item.category.mapping manager,m
 access_hotel_product_mapping_manager,hotel.product.mapping manager,model_hotel_product_mapping,group_hotel_manager,1,1,1,1
 access_hotel_tax_mapping_manager,hotel.tax.mapping manager,model_hotel_tax_mapping,group_hotel_manager,1,1,1,1
 access_hotel_reservation_manager,hotel.reservation manager,model_hotel_reservation,group_hotel_manager,1,1,1,1
+access_hotel_revenue_manager,hotel.revenue manager,model_hotel_revenue,group_hotel_manager,1,1,1,0
+access_hotel_revenue_line_manager,hotel.revenue.line manager,model_hotel_revenue_line,group_hotel_manager,1,1,1,1

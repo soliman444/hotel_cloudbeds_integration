@@ -6,4 +6,5 @@ from . import hotel_booking_channel
 from . import hotel_product_mapping
 from . import hotel_item_category_mapping
 from . import hotel_tax_mapping
+from . import hotel_revenue
 from . import hotel_reservation
